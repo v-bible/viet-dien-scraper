@@ -62,6 +62,12 @@ const command = buildCommand({
         parse: String,
         optional: true,
       },
+      headed: {
+        kind: 'boolean',
+        brief:
+          'Show the browser window (default on). Use --noHeaded to run headless, which Cloudflare is more likely to block',
+        optional: true,
+      },
       keepPua: {
         kind: 'boolean',
         brief:

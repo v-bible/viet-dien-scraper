@@ -49,6 +49,22 @@ output/<book>/
 output/crawl-report.json      errors and warnings per book
 ```
 
+Requests go through real Chrome driven by [Patchright](https://github.com/Kaliiiiiiiiii-Vinyzu/patchright)
+(a Playwright fork), not Node `fetch`, because plain HTTP clients get `HTTP 403`
+from viet-dien.com and headless automation triggers a Cloudflare challenge.
+
+- Google Chrome must be installed.
+- The browser window is shown by default. If Cloudflare asks for a check, solve
+  it in the window; the scraper waits up to 3 minutes and continues.
+- The profile in `./.browser-profile` keeps the Cloudflare cookie, so later runs
+  usually skip the check. Delete the folder to start clean.
+- `--noHeaded` runs headless, which Cloudflare is more likely to block.
+
+The scraper opens `/translations` once, then loads `/read/<id>/<page>` for every
+page and keeps the image, box OCR, and translation responses that the page itself
+requests. A request the page did not fire is fetched from the same page as a
+fallback. A book whose files are all on disk is not loaded again.
+
 Data rules:
 
 - `ch_txt` is taken from the OCR boxes through `source_spans`, so it matches
@@ -133,7 +149,7 @@ pnpm build
 
 ```bash
 USAGE
-  viet-dien-scraper [--outDir value] [--all] [--toPdf] [--ignoreCompleted] [--overwrite] [--fromFile value] [--name value] [--imageSlug value] [--keepPua] <args>...
+  viet-dien-scraper [--outDir value] [--all] [--toPdf] [--ignoreCompleted] [--overwrite] [--fromFile value] [--name value] [--imageSlug value] [--headed] [--keepPua] <args>...
   viet-dien-scraper --help
   viet-dien-scraper --version
 
@@ -148,6 +164,7 @@ FLAGS
      [--fromFile]                             Path to a text file containing a list of book ids or reader URLs (one per line)
      [--name]                                 Book name used for folder and file names (single book only)
      [--imageSlug]                            Image path segment in /img/<slug>/, if detection fails (single book only)
+     [--headed/--noHeaded]                    Show the browser window (default on). Use --noHeaded to run headless, which Cloudflare is more likely to block
      [--keepPua/--noKeepPua]                  Keep Private Use Area characters instead of replacing them with 〓
   -h  --help                                  Print help information and exit
   -v  --version                               Print version information and exit

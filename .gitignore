@@ -70,3 +70,6 @@ testem.log
 # Temporary folders
 output/
 tmp/
+
+# Browser profile (Cloudflare cookies)
+/.browser-profile/
